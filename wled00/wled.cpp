@@ -2,6 +2,9 @@
 #include "wled.h"
 #include "wled_ethernet.h"
 #include "ota_update.h"
+#ifdef ARDUINO_ARCH_ESP32
+  #include "esp_log.h"  // esp_log_level_set: silence the spammy RMT driver log (esp-idf #17527)
+#endif
 #ifdef WLED_ENABLE_AOTA
   #define NO_OTA_PORT
   #include <ArduinoOTA.h>
@@ -366,6 +369,14 @@ void WLED::setup()
 {
   #if defined(ARDUINO_ARCH_ESP32) && defined(WLED_DISABLE_BROWNOUT_DET)
   WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0); //disable brownout detection
+  #endif
+
+  #ifdef ARDUINO_ARCH_ESP32
+  // Silence the spammy RMT TX driver log.  esp-idf >=5.x logs "flush timeout"
+  // on every 0-timeout poll of rmt_tx_wait_all_done() (esp-idf issue #17527),
+  // which floods the console once the LED bus starts updating.  The RMT driver
+  // tag is pure noise for WLED; drop it to NONE so the real logs stay readable.
+  esp_log_level_set("rmt", ESP_LOG_NONE);
   #endif
 
   #ifdef ARDUINO_ARCH_ESP32

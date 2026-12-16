@@ -465,8 +465,8 @@ void MatterUsermod::setup()
   lightCfg.level_control.current_level       = bri;
   lightCfg.color_control.color_mode          = MATTER_CM_HS;
   lightCfg.color_control.enhanced_color_mode = MATTER_CM_HS;
-  lightCfg.color_control.hue_saturation.current_hue        = 0;
-  lightCfg.color_control.hue_saturation.current_saturation = 0;
+  // Initial hue/saturation are set via the hue_saturation feature config below
+  // (color_control::config has no hue_saturation member in esp_matter >= 1.3).
 
   pImpl->mEndpoint = esp_matter::endpoint::extended_color_light::create(
       pImpl->mNode, &lightCfg, esp_matter::endpoint_flags::ENDPOINT_FLAG_NONE, nullptr);

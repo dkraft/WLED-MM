@@ -12,6 +12,18 @@ CONFIG_COMPILER_STACK_CHECK_MODE_STRONG=y
 # CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1 is not set
 # Matter (CHIP SDK) CHIPCryptoPALmbedTLS requires mbedtls_hkdf
 CONFIG_MBEDTLS_HKDF_C=y
-# Board has 8MB flash; match the partition table (tools/WLED_ESP32_8MB.csv)
-CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
-CONFIG_ESPTOOLPY_FLASHSIZE="8MB"
+# The Arduino framework's ADC HAL (esp32-hal-adc.c, analogRead) pulls in the new
+# esp_adc oneshot driver, while the deprecated legacy ADC driver (used by
+# esp_adc_cal_common_legacy for calibration) is also linked. Their startup
+# constructor aborts on this coexistence. Skip the legacy conflict check so the
+# firmware boots (verified: only the Arduino HAL consumes the new oneshot driver).
+CONFIG_ADC_SKIP_LEGACY_CONFLICT_CHECK=y
+# Board has 4MB flash (ESP32-C3 mini, confirmed via esptool); match the
+# pruned partition table (tools/WLED_ESP32_4MB_singleApp.csv).
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+# --- DIAGNOSTIC: route the console to the USB-Serial-JTAG so the boot log is
+# visible over the USB connector (the board has no USB-UART bridge on UART0).
+# Revert to UART-default + USB-JTAG-secondary once the boot is verified.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y

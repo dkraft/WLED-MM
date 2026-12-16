@@ -1,0 +1,13 @@
+# Name,   Type, SubType, Offset,  Size, Flags
+# Pruned 4MB layout: single 3MB app partition, NO OTA dual-bank.
+# Sizes each individually proven by a shipped WLED layout:
+#   app 0x300000 (3MB)     = the Matter env's app bank (WLED+Matter fit here)
+#   spiffs 0xF0000 (960KB) = the default 4MB layout's filesystem
+# WLED V5 embeds the HTML/JS/CSS UI (~135KB gzipped) INTO the firmware
+# (html_*.h headers); SPIFFS holds binary assets + user uploads. 960KB is
+# safe whether the packed image is the ~108K binary assets or full 796K dir.
+# Trade-off: firmware updates require USB reflash (no OTA).
+nvs,      data, nvs,     0x9000,  0x5000,
+otadata,  data, ota,     0xe000,  0x2000,
+app0,     app,  ota_0,   0x10000, 0x300000,
+spiffs,   data, spiffs,  0x310000,0xF0000,
